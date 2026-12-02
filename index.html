@@ -34,11 +34,25 @@ function margin(x){return x.resale-x.price}
 function save(){localStorage.setItem("dealscout-items",JSON.stringify(items));localStorage.setItem("dealscout-budget",String(budget))}
 function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2400)}
 function render(){const q=$("#search").value.toLowerCase(),m=$("#market").value,s=$("#sort").value;let list=items.filter(x=>x.name.toLowerCase().includes(q)&&(!m||x.market===m));list.sort((a,b)=>s==="price"?a.price-b.price:s==="margin"?margin(b)-margin(a):b.score-a.score);$("#deals").innerHTML=list.length?list.map(x=>'<article class="deal"><div class="deal-top"><span class="tag">'+x.market+'</span><span class="score">★ '+x.score+'/100</span></div><h3>'+escapeHtml(x.name)+'</h3><div class="meta">'+escapeHtml(x.note||"Annonce ajoutée manuellement")+'</div><div class="prices"><div><div class="mini-label">Prix affiché</div><div class="price">'+euro(x.price)+'</div></div><div class="resale">Revente estimée<strong>'+euro(x.resale)+'</strong></div></div><div class="profit"><span>Marge brute estimée</span><strong>'+ (margin(x)>=0?"+":"")+euro(margin(x))+'</strong></div><div class="actions"><a class="btn small" href="'+escapeAttr(x.url||"#")+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Voir l'annonce ↗</a><button class="btn secondary small" onclick="copyDeal('+x.id+')">Copier</button><button class="btn secondary small" onclick="removeDeal('+x.id+')">Retirer</button></div></article>').join(""):'<div class="empty">Aucune annonce ne correspond. Essaie un autre filtre ou ajoute une annonce.</div>';$("#count").textContent=items.length;$("#best").textContent=(items.length?"+":"")+euro(items.length?Math.max(...items.map(margin)):0);$("#budgetBig").textContent=euro(budget);$("#budgetStat").textContent=euro(budget);let spent=items.filter(x=>x.demo!==true).reduce((a,x)=>a+x.price,0);$("#budgetMeter").style.width=Math.min(100,budget?spent/budget*100:0)+"%";$("#budgetHint").textContent=spent>budget?"Les annonces ajoutées dépassent ton budget si tu les achetais toutes.":"Les annonces ajoutées représentent "+euro(spent)+" au total (elles ne sont pas achetées).";$("#budgetInput").value=budget}
-function escapeAttr(s){return String(s).replace(/[&\"<>']/g,c=>({"&":"&amp;",'\"':"&quot;","<":"&lt;",">":"&gt;","'":"&#39;"}[c]))}\nfunction escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return String(s).replace(/[&\"<>']/g,c=>({"&":"&amp;",'\"':"&quot;","<":"&lt;",">":"&gt;","'":"&#39;"}[c]))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 window.copyDeal=id=>{const x=items.find(a=>a.id===id);if(!x)return;const t=x.name+" | "+x.market+" | achat "+euro(x.price)+" | revente estimée "+euro(x.resale)+" | marge brute "+euro(margin(x))+" | "+(x.url||"");navigator.clipboard?.writeText(t).then(()=>toast("Résumé copié !")).catch(()=>toast(t))}
 window.removeDeal=id=>{items=items.filter(x=>x.id!==id);save();render();toast("Annonce retirée de ta liste.")}
 $("#saveBudget").onclick=()=>{budget=Math.max(0,Number($("#budgetInput").value)||0);save();render();toast("Budget mis à jour.")};
 ["search","market","sort"].forEach(id=>$("#"+id).addEventListener("input",render));
 $("#dealForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),price=Number(f.get("price")),resale=Number(f.get("resale"));if(price<=0||resale<=0)return toast("Entre des prix valides.");const name=String(f.get("name")).trim(),market=f.get("market"),url=String(f.get("url")).trim();const score=Math.max(1,Math.min(99,Math.round(50+(resale-price)/Math.max(price,1)*18)));items.unshift({id:Date.now(),name,market,price,resale,score,url,note:"Ajoutée par toi"});save();e.target.reset();render();toast("Annonce ajoutée !")});
+const sites=[
+{name:"Vinted",url:q=>"https://www.vinted.fr/catalog?search_text="+encodeURIComponent(q)},
+{name:"Leboncoin",url:q=>"https://www.leboncoin.fr/recherche?text="+encodeURIComponent(q)},
+{name:"eBay",url:q=>"https://www.ebay.fr/sch/i.html?_nkw="+encodeURIComponent(q)},
+{name:"Facebook Marketplace",url:q=>"https://www.facebook.com/marketplace/search/?query="+encodeURIComponent(q)},
+{name:"Rakuten",url:q=>"https://www.google.com/search?q="+encodeURIComponent("site:fr.shopping.rakuten.com "+q)},
+{name:"Etsy",url:q=>"https://www.etsy.com/fr/search?q="+encodeURIComponent(q)},
+{name:"ParuVendu",url:q=>"https://www.google.com/search?q="+encodeURIComponent("site:paruvendu.fr "+q)}
+];
+function renderSiteLinks(){const q=$("#siteQuery").value.trim();$("#siteLinks").innerHTML=sites.map(site=>'<a class="site-link" href="'+site.url(q)+'" target="_blank" rel="noopener noreferrer">'+site.name+' <span>↗</span></a>').join("")}
+$("#searchSites").onclick=()=>{if(!$("#siteQuery").value.trim()){$("#siteQuery").focus();return toast("Entre le nom d'un article à rechercher.")}renderSiteLinks();toast("Choisis un site dans la liste pour ouvrir ses résultats.")};
+$("#siteQuery").addEventListener("keydown",e=>{if(e.key==="Enter")$("#searchSites").click()});
+renderSiteLinks();
 render();
 </script></body></html>
