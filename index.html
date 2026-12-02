@@ -11,36 +11,28 @@
 </style>
 </head>
 <body>
-<header class="wrap top"><div class="brand"><div class="logo">D</div>DealScout</div><nav class="nav"><a href="#annonces">Explorer</a><a href="#ajouter">Ajouter une annonce</a><span class="pill">Prototype gratuit</span></nav></header>
+<header class="wrap top"><div class="brand"><div class="logo">D</div>DealScout</div><nav class="nav"><a href="#annonces">Explorer</a><a href="#explorer-sites">Rechercher des offres</a><span class="pill">Prototype gratuit</span></nav></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow">Repère. Estime. Décide.</div><h1>Les bonnes affaires<br>ne restent pas <span>cachées.</span></h1><p>Centralise les annonces que tu repères, compare les prix et estime leur potentiel de revente en quelques secondes.</p></div><aside class="hero-card"><div class="mini-label">TON BUDGET DE DÉPART</div><div class="big-number" id="budgetBig">8,00 €</div><div class="mini-label">Budget disponible pour tes achats</div><div class="meter"><i id="budgetMeter"></i></div><div class="mini-label" id="budgetHint">Définis ton budget pour commencer à repérer les affaires.</div><div style="margin-top:17px;display:flex;gap:8px"><input class="field" id="budgetInput" type="number" min="0" step=".5" value="8" aria-label="Budget en euros" style="width:115px"><button class="btn small" id="saveBudget">Mettre à jour</button></div></aside></section>
+<section class="hero"><div><div class="eyebrow">Repère. Estime. Décide.</div><h1>Les bonnes affaires<br>ne restent pas <span>cachées.</span></h1><p>Recherche des articles en vente sur plusieurs marketplaces et compare les opportunités au même endroit.</p></div><aside class="hero-card"><div class="mini-label">TON BUDGET DE DÉPART</div><div class="big-number" id="budgetBig">8,00 €</div><div class="mini-label">Budget disponible pour tes achats</div><div class="meter"><i id="budgetMeter"></i></div><div class="mini-label" id="budgetHint">Définis ton budget pour commencer à repérer les affaires.</div><div style="margin-top:17px;display:flex;gap:8px"><input class="field" id="budgetInput" type="number" min="0" step=".5" value="8" aria-label="Budget en euros" style="width:115px"><button class="btn small" id="saveBudget">Mettre à jour</button></div></aside></section>
 <section class="stats"><div class="stat"><small>Annonces suivies</small><strong id="count">0</strong></div><div class="stat"><small>Meilleure marge estimée</small><strong class="green" id="best">0 €</strong></div><div class="stat"><small>Budget disponible</small><strong id="budgetStat">8 €</strong></div></section>
 <section class="panel" id="explorer-sites"><h2>Rechercher sur les marketplaces</h2><p>Entre un article et ouvre directement les résultats de recherche des différents sites. Les annonces et leurs prix sont affichés par les plateformes.</p><div class="market-search"><input class="field" id="siteQuery" placeholder="Ex. vélo, console, veste…" aria-label="Article à rechercher"><button class="btn" id="searchSites" type="button">Afficher les liens</button></div><div class="site-grid" id="siteLinks"></div><p class="notice" style="margin-top:13px">Ces boutons ouvrent les recherches des sites. Ils ne récupèrent pas automatiquement les annonces dans DealScout.</p></section>
-<section id="annonces"><div class="toolbar"><div><h2>Les annonces à surveiller</h2><p>Ta liste personnelle d'offres, avec leurs liens directs.</p></div><div class="filters"><input class="field search" id="search" placeholder="Rechercher un article…"><select class="field" id="market"><option value="">Toutes plateformes</option><option>Vinted</option><option>Leboncoin</option><option>eBay</option><option>Facebook Marketplace</option><option>Rakuten</option><option>Etsy</option><option>ParuVendu</option><option>Autre</option></select><select class="field" id="sort"><option value="score">Meilleur potentiel</option><option value="price">Prix croissant</option><option value="margin">Marge estimée</option></select></div></div><div class="grid" id="deals"></div></section>
-<section class="panel" id="ajouter"><h2>Ajouter une annonce</h2><p>Copie les informations d'une annonce que tu as trouvée. DealScout calcule une estimation indicative.</p><form id="dealForm"><div class="formgrid"><label>Nom de l'article<input class="field" name="name" required maxlength="70" placeholder="Ex. Veste en jean"></label><label>Plateforme<select class="field" name="market"><option>Vinted</option><option>Leboncoin</option><option>eBay</option><option>Autre</option></select></label><label>Prix demandé (€)<input class="field" name="price" type="number" min=".01" step=".01" required placeholder="5"></label><label>Prix de revente estimé (€)<input class="field" name="resale" type="number" min=".01" step=".01" required placeholder="20"></label><label>Lien direct de l'annonce<input class="field" name="url" type="url" required placeholder="https://…"></label></div><div class="form-actions"><button class="btn" type="submit">Ajouter à ma liste</button><span class="notice">Les données restent enregistrées dans ce navigateur.</span></div></form></section>
+<section id="annonces" class="panel"><h2>Offres des marketplaces</h2><p>Cette zone affichera les annonces réelles récupérées auprès des plateformes connectées, avec leur prix et un lien direct vers l'offre.</p><div class="empty">Aucune source d'annonces n'est encore connectée. Pour afficher ici de vraies offres automatiquement, il faut brancher les API ou flux autorisés des marketplaces. La connexion eBay pourra être préparée en premier.</div></section>
 <div class="ad-slot">Espace prévu pour une publicité non personnalisée. Aucune publicité ni aucun suivi publicitaire n'est activé dans ce prototype.</div>
 </main><footer class="wrap footer"><span>© 2026 DealScout · Projet indépendant, non affilié aux marketplaces.</span><span>Les prix de revente et marges sont des estimations, pas des garanties.</span></footer><div class="toast" id="toast" role="status"></div>
 <script>
-const demo=[
-{id:1,name:"Sweat vintage",market:"Vinted",price:4,resale:22,score:94,note:"Très bon écart de prix"},
-{id:2,name:"Manette de jeu",market:"Leboncoin",price:12,resale:25,score:82,note:"À vérifier : état et accessoires"},
-{id:3,name:"Lot de livres",market:"eBay",price:3,resale:14,score:88,note:"Potentiel intéressant en lot"},
-{id:4,name:"Veste en jean",market:"Vinted",price:7,resale:24,score:90,note:"Comparer les modèles similaires"}
-];
-let items=(JSON.parse(localStorage.getItem("dealscout-items")||"null")||[]).filter(x=>x.url);
+const budgetInput=document.querySelector("#budgetInput");
 let budget=Number(localStorage.getItem("dealscout-budget")||8);
-const $=s=>document.querySelector(s), euro=n=>Number(n).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
-function margin(x){return x.resale-x.price}
-function save(){localStorage.setItem("dealscout-items",JSON.stringify(items));localStorage.setItem("dealscout-budget",String(budget))}
-function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2400)}
-function render(){const q=$("#search").value.toLowerCase(),m=$("#market").value,s=$("#sort").value;let list=items.filter(x=>x.name.toLowerCase().includes(q)&&(!m||x.market===m));list.sort((a,b)=>s==="price"?a.price-b.price:s==="margin"?margin(b)-margin(a):b.score-a.score);$("#deals").innerHTML=list.length?list.map(x=>'<article class="deal"><div class="deal-top"><span class="tag">'+x.market+'</span><span class="score">★ '+x.score+'/100</span></div><h3>'+escapeHtml(x.name)+'</h3><div class="meta">'+escapeHtml(x.note||"Annonce ajoutée manuellement")+'</div><div class="prices"><div><div class="mini-label">Prix affiché</div><div class="price">'+euro(x.price)+'</div></div><div class="resale">Revente estimée<strong>'+euro(x.resale)+'</strong></div></div><div class="profit"><span>Marge brute estimée</span><strong>'+ (margin(x)>=0?"+":"")+euro(margin(x))+'</strong></div><div class="actions"><a class="btn small" href="'+escapeAttr(x.url||"#")+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Voir l'annonce ↗</a><button class="btn secondary small" onclick="copyDeal('+x.id+')">Copier</button><button class="btn secondary small" onclick="removeDeal('+x.id+')">Retirer</button></div></article>').join(""):'<div class="empty">Aucune annonce ne correspond. Essaie un autre filtre ou ajoute une annonce.</div>';$("#count").textContent=items.length;$("#best").textContent=(items.length?"+":"")+euro(items.length?Math.max(...items.map(margin)):0);$("#budgetBig").textContent=euro(budget);$("#budgetStat").textContent=euro(budget);let spent=items.filter(x=>x.demo!==true).reduce((a,x)=>a+x.price,0);$("#budgetMeter").style.width=Math.min(100,budget?spent/budget*100:0)+"%";$("#budgetHint").textContent=spent>budget?"Les annonces ajoutées dépassent ton budget si tu les achetais toutes.":"Les annonces ajoutées représentent "+euro(spent)+" au total (elles ne sont pas achetées).";$("#budgetInput").value=budget}
-function escapeAttr(s){return String(s).replace(/[&\"<>']/g,c=>({"&":"&amp;",'\"':"&quot;","<":"&lt;",">":"&gt;","'":"&#39;"}[c]))}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-window.copyDeal=id=>{const x=items.find(a=>a.id===id);if(!x)return;const t=x.name+" | "+x.market+" | achat "+euro(x.price)+" | revente estimée "+euro(x.resale)+" | marge brute "+euro(margin(x))+" | "+(x.url||"");navigator.clipboard?.writeText(t).then(()=>toast("Résumé copié !")).catch(()=>toast(t))}
-window.removeDeal=id=>{items=items.filter(x=>x.id!==id);save();render();toast("Annonce retirée de ta liste.")}
-$("#saveBudget").onclick=()=>{budget=Math.max(0,Number($("#budgetInput").value)||0);save();render();toast("Budget mis à jour.")};
-["search","market","sort"].forEach(id=>$("#"+id).addEventListener("input",render));
-$("#dealForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),price=Number(f.get("price")),resale=Number(f.get("resale"));if(price<=0||resale<=0)return toast("Entre des prix valides.");const name=String(f.get("name")).trim(),market=f.get("market"),url=String(f.get("url")).trim();const score=Math.max(1,Math.min(99,Math.round(50+(resale-price)/Math.max(price,1)*18)));items.unshift({id:Date.now(),name,market,price,resale,score,url,note:"Ajoutée par toi"});save();e.target.reset();render();toast("Annonce ajoutée !")});
+const euro=n=>Number(n).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+document.querySelector("#budgetBig").textContent=euro(budget);
+document.querySelector("#budgetStat").textContent=euro(budget);
+budgetInput.value=budget;
+document.querySelector("#saveBudget").addEventListener("click",()=>{
+ budget=Math.max(0,Number(budgetInput.value)||0);
+ localStorage.setItem("dealscout-budget",String(budget));
+ document.querySelector("#budgetBig").textContent=euro(budget);
+ document.querySelector("#budgetStat").textContent=euro(budget);
+ document.querySelector("#budgetHint").textContent="Budget enregistré.";
+});
 const sites=[
 {name:"Vinted",url:q=>"https://www.vinted.fr/catalog?search_text="+encodeURIComponent(q)},
 {name:"Leboncoin",url:q=>"https://www.leboncoin.fr/recherche?text="+encodeURIComponent(q)},
@@ -50,9 +42,16 @@ const sites=[
 {name:"Etsy",url:q=>"https://www.etsy.com/fr/search?q="+encodeURIComponent(q)},
 {name:"ParuVendu",url:q=>"https://www.google.com/search?q="+encodeURIComponent("site:paruvendu.fr "+q)}
 ];
-function renderSiteLinks(){const q=$("#siteQuery").value.trim();$("#siteLinks").innerHTML=sites.map(site=>'<a class="site-link" href="'+site.url(q)+'" target="_blank" rel="noopener noreferrer">'+site.name+' <span>↗</span></a>').join("")}
-$("#searchSites").onclick=()=>{if(!$("#siteQuery").value.trim()){$("#siteQuery").focus();return toast("Entre le nom d'un article à rechercher.")}renderSiteLinks();toast("Choisis un site dans la liste pour ouvrir ses résultats.")};
-$("#siteQuery").addEventListener("keydown",e=>{if(e.key==="Enter")$("#searchSites").click()});
-renderSiteLinks();
-render();
+const query=document.querySelector("#siteQuery");
+const links=document.querySelector("#siteLinks");
+function renderLinks(){
+ const q=query.value.trim();
+ links.innerHTML=sites.map(site=>'<a class="site-link" href="'+site.url(q)+'" target="_blank" rel="noopener noreferrer">'+site.name+' <span>↗</span></a>').join("");
+}
+document.querySelector("#searchSites").addEventListener("click",()=>{
+ if(!query.value.trim()){query.focus();return;}
+ renderLinks();
+});
+query.addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector("#searchSites").click();});
+renderLinks();
 </script></body></html>
